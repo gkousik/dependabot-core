@@ -47,8 +47,23 @@ module Dependabot
             ),
             String
           )
-          changed_paths = status.split("\n").map(&:split)
-          changed_paths.filter_map do |type, path|
+          changed_paths = status.split("\n")
+          changed_paths.filter_map do |line|
+            next if line.strip.empty?
+
+            type = line[0..1]
+            path = line[3..-1]
+            next unless path
+
+            # git status --porcelain quotes paths with unusual characters
+            path = path.strip
+            if path.start_with?('"') && path.end_with?('"')
+              path = path[1..-2]
+              # unescape octal characters if needed (git uses C-style escapes)
+              path = path.gsub(/\\([0-7]{1,3})/) { |m| m[1..-1].to_i(8).chr }
+              path = path.gsub(/\\n/, "\n").gsub(/\\t/, "\t").gsub(/\\"/, '"').gsub(/\\\\/, '\\')
+            end
+
             project_root = Pathname.new(File.expand_path(File.join(Dir.pwd, base_directory)))
             file_path = Pathname.new(path).expand_path.relative_path_from(project_root)
 
@@ -60,7 +75,7 @@ module Dependabot
             # D = Deleted
             # ?? = Untracked = Created
             operation = Dependabot::DependencyFile::Operation::UPDATE
-            operation = Dependabot::DependencyFile::Operation::DELETE if type == "D"
+            operation = Dependabot::DependencyFile::Operation::DELETE if type.include?("D")
             operation = Dependabot::DependencyFile::Operation::CREATE if type == "??"
 
             encoded_content, encoding = get_encoded_file_contents(T.must(path), operation)

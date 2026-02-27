@@ -145,6 +145,12 @@ PATH
       rexml (~> 3.4.1)
 
 PATH
+  remote: metadata
+  specs:
+    dependabot-metadata (0.363.0)
+      dependabot-common (= 0.363.0)
+
+PATH
   remote: npm_and_yarn
   specs:
     dependabot-npm_and_yarn (0.363.0)
@@ -490,6 +496,7 @@ DEPENDENCIES
   dependabot-hex!
   dependabot-julia!
   dependabot-maven!
+  dependabot-metadata!
   dependabot-npm_and_yarn!
   dependabot-nuget!
   dependabot-opentofu!
@@ -558,6 +565,7 @@ CHECKSUMS
   dependabot-hex (0.363.0)
   dependabot-julia (0.363.0)
   dependabot-maven (0.363.0)
+  dependabot-metadata (0.363.0)
   dependabot-npm_and_yarn (0.363.0)
   dependabot-nuget (0.363.0)
   dependabot-opentofu (0.363.0)

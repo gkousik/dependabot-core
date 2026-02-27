@@ -240,6 +240,11 @@ docker run --rm -ti \
   -v "$(pwd)/maven/lib:$CODE_DIR/maven/lib" \
   -v "$(pwd)/maven/script:$CODE_DIR/maven/script" \
   -v "$(pwd)/maven/spec:$CODE_DIR/maven/spec" \
+  -v "$(pwd)/metadata/.rubocop.yml:$CODE_DIR/metadata/.rubocop.yml" \
+  -v "$(pwd)/metadata/dependabot-metadata.gemspec:$CODE_DIR/metadata/dependabot-metadata.gemspec" \
+  -v "$(pwd)/metadata/lib:$CODE_DIR/metadata/lib" \
+  -v "$(pwd)/metadata/script:$CODE_DIR/metadata/script" \
+  -v "$(pwd)/metadata/spec:$CODE_DIR/metadata/spec" \
   -v "$(pwd)/npm_and_yarn/.rubocop.yml:$CODE_DIR/npm_and_yarn/.rubocop.yml" \
   -v "$(pwd)/npm_and_yarn/dependabot-npm_and_yarn.gemspec:$CODE_DIR/npm_and_yarn/dependabot-npm_and_yarn.gemspec" \
   -v "$(pwd)/npm_and_yarn/helpers:$CODE_DIR/npm_and_yarn/helpers" \

@@ -79,6 +79,7 @@ $LOAD_PATH << "./helm/lib"
 $LOAD_PATH << "./hex/lib"
 $LOAD_PATH << "./julia/lib"
 $LOAD_PATH << "./maven/lib"
+$LOAD_PATH << "./metadata/lib"
 $LOAD_PATH << "./npm_and_yarn/lib"
 $LOAD_PATH << "./nuget/lib"
 $LOAD_PATH << "./pre_commit/lib"
@@ -136,6 +137,7 @@ require "dependabot/helm"
 require "dependabot/hex"
 require "dependabot/julia"
 require "dependabot/maven"
+require "dependabot/metadata"
 require "dependabot/npm_and_yarn"
 require "dependabot/nuget"
 require "dependabot/pre_commit"
@@ -168,6 +170,7 @@ $options = {
   vendor_dependencies: false,
   ignore_conditions: [],
   pull_request: false,
+  create_pr: false,
   hostname: nil,
   cooldown: nil
 }
@@ -324,6 +327,13 @@ option_parse = OptionParser.new do |opts|
     $options[:pull_request] = true
   end
 
+  opts.on(
+    "--create-pr",
+    "Actually CREATE the pull request on the repository (Requires LOCAL_GITHUB_ACCESS_TOKEN with repo permissions)"
+  ) do
+    $options[:create_pr] = true
+  end
+
   opts.on("--enable-beta-ecosystems", "Enable beta ecosystems") do |_value|
     Dependabot::Experiments.register(:enable_beta_ecosystems, true)
   end
@@ -379,6 +389,7 @@ valid_package_managers = %w(
   helm
   hex
   maven
+  metadata
   npm_and_yarn
   nuget
   pip
@@ -913,6 +924,35 @@ begin
       puts "Pull Request Title: #{msg.pr_name}"
       puts "--description--\n#{msg.pr_message}\n--/description--"
       puts "--commit--\n#{msg.commit_message}\n--/commit--"
+    end
+
+    if $options[:create_pr]
+      puts " => Actually creating Pull Request on #{$source.url}..."
+      begin
+        pr_creator = Dependabot::PullRequestCreator.new(
+          source: $source,
+          base_commit: $options[:commit] || fetcher.commit,
+          dependencies: updated_deps,
+          files: updated_files,
+          credentials: $options[:credentials],
+          author_details: {
+            email: "support@dependabot.com",
+            name: "dependabot[bot]"
+          },
+          message: msg
+        )
+        pr = pr_creator.create
+        if pr && pr.respond_to?(:html_url)
+          puts "    ✅ PR created successfully: #{pr.html_url}"
+        elsif pr && pr.respond_to?(:fetch)
+          puts "    ✅ PR created successfully: #{pr.fetch(:html_url, 'No URL')}"
+        else
+          puts "    ✅ PR created successfully."
+        end
+      rescue StandardError => e
+        puts "    ❌ Failed to create PR: #{e.message}"
+        puts e.backtrace.join("\n")
+      end
     end
   rescue StandardError => e
     error_details = Dependabot.updater_error_details(e)
