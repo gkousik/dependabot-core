@@ -78,6 +78,7 @@ module Dependabot
           "helm" => "helm",
           "julia" => "julia",
           "maven" => "maven",
+          "metadata" => "metadata",
           "mix" => "hex",
           "npm" => "npm_and_yarn",
           "nuget" => "nuget",
